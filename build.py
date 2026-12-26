@@ -1,4 +1,4 @@
-"""Makes the Windows app: dist/TwoLane.zip, which runs without Python.
+"""Makes the Windows app, which runs without Python: dist/TwoLane.zip, and dist/TwoLane-Setup.exe if Inno Setup 6 is there.
 
     pip install pyinstaller==6.22.3
     python build.py
@@ -13,6 +13,7 @@ from twolane import NAME, VERSION
 HOME = os.path.dirname(os.path.abspath(__file__))
 BUILD, DIST = os.path.join(HOME, "build"), os.path.join(HOME, "dist")
 ICON = os.path.join(HOME, "twolane", "icon.ico")
+INNO = os.path.join(os.environ.get("ProgramFiles(x86)", ""), "Inno Setup 6", "ISCC.exe")
 ABOUT = """VSVersionInfo(
   ffi=FixedFileInfo(filevers={numbers}, prodvers={numbers}),
   kids=[
@@ -40,6 +41,11 @@ def main():
     ], check=True, cwd=HOME)
     shutil.copy2(os.path.join(HOME, "LICENSE"), os.path.join(DIST, NAME))
     print("Made", shutil.make_archive(os.path.join(DIST, NAME), "zip", DIST, NAME))
+    if os.path.exists(INNO):
+        subprocess.run([INNO, "/Q", f"/DVersion={VERSION}", os.path.join(HOME, "installer.iss")], check=True, cwd=HOME)
+        print("Made", os.path.join(DIST, f"{NAME}-Setup.exe"))
+    else:
+        print("No installer, because Inno Setup 6 isn't here. Get it from https://jrsoftware.org/isdl.php")
 
 
 if __name__ == "__main__":

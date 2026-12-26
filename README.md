@@ -11,14 +11,18 @@ It is free and runs on Windows 10 and 11 (64-bit). It needs no account and no ad
 
 ## Download
 
-1. **Get [TwoLane.zip](https://github.com/YashLohiya11/TwoLane/releases/latest/download/TwoLane.zip)**.
-2. **Right-click it and choose "Extract All".** TwoLane doesn't work from inside the zip.
-3. **Open TwoLane.exe** in the new folder. You can keep that folder anywhere.
+1. **Get [TwoLane-Setup.exe](https://github.com/YashLohiya11/TwoLane/releases/latest/download/TwoLane-Setup.exe)** and open it.
+2. **Press Install.** After that, TwoLane is in your Start menu.
 
 Windows may say "Windows protected your PC", because the app isn't signed. Signing costs money every year. If you got it
 from this page, choose "More info", then "Run anyway". You can also [run it from the code](#running-it-from-the-code).
 
-To remove TwoLane, close it and delete its folder. It keeps its settings in `%APPDATA%\TwoLane`.
+- **To update,** get the newest installer and open it. Your settings stay.
+- **To remove it,** go to Settings, Apps, and choose TwoLane, then Uninstall. That deletes its settings too, but not
+  what you downloaded.
+- **Without installing:** get
+  [TwoLane.zip](https://github.com/YashLohiya11/TwoLane/releases/latest/download/TwoLane.zip), right-click it, choose
+  "Extract All", and open TwoLane.exe in the new folder. It keeps its settings in `%APPDATA%\TwoLane`.
 
 ## How to use it
 
@@ -117,7 +121,8 @@ pythonw TwoLane.pyw
 `python tests/compare.py` measures what you gain on your own connections, by downloading a 35 MB file over each of them
 alone and then over both. At 15 Mbps that takes about a minute. It uses up to 75 MB of mobile data.
 
-`python build.py` makes `TwoLane.zip`. It needs PyInstaller (`pip install pyinstaller==6.22.3`). The one for download is
+`python build.py` makes `TwoLane.zip`. It needs PyInstaller (`pip install pyinstaller==6.22.3`). With
+[Inno Setup 6](https://jrsoftware.org/isinfo.php) it makes the installer too. The ones for download are
 [made by GitHub](.github/workflows/release.yml) from the code on this page.
 
 [docs/design.md](docs/design.md) explains how it works.

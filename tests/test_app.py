@@ -84,6 +84,21 @@ class MainTest(unittest.TestCase):
         self.assertEqual(self.main(open_already=True), (0, 0))
 
 
+class DoorTest(unittest.TestCase):
+    def test_the_installer_can_see_that_it_is_open(self):
+        """It must not replace or remove files that are in use."""
+        kernel32 = ctypes.WinDLL("kernel32")
+        kernel32.OpenMutexW.restype = ctypes.c_void_p
+        with mock.patch.object(app, "NAME", f"TwoLane test {os.getpid()}"):
+            sign = f"{app.NAME} is running"
+            self.assertFalse(kernel32.OpenMutexW(0x100000, False, sign))
+            door = app.Door()
+            self.assertFalse(door.somebody_is_in)
+            self.assertTrue(kernel32.OpenMutexW(0x100000, False, sign))
+        with open("installer.iss", encoding="utf-8") as file:
+            self.assertIn("CheckForMutexes('{#Name} is running')", file.read())
+
+
 class StarterTest(unittest.TestCase):
     def test_opens_the_window(self):
         with mock.patch("twolane.app.main") as main:

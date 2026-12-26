@@ -123,7 +123,8 @@ class Door:
 
     def __init__(self):
         self._kernel32 = ctypes.WinDLL("kernel32", use_last_error=True)
-        self._kernel32.CreateEventW.restype = ctypes.c_void_p
+        self._kernel32.CreateMutexW.restype = self._kernel32.CreateEventW.restype = ctypes.c_void_p
+        self._sign = ctypes.c_void_p(self._kernel32.CreateMutexW(None, False, f"{NAME} is running"))      # for the installer
         self._bell = ctypes.c_void_p(self._kernel32.CreateEventW(None, False, False, f"{NAME} is open"))
         self.somebody_is_in = ctypes.get_last_error() == 183
 

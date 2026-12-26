@@ -1,8 +1,9 @@
-# Builds the Windows app whenever a version is tagged, like v1.0.0, and offers it for download.
-name: Release
+# Builds the Windows app and its installer, and tries them. When a version is tagged, like v1.1.0, it offers them for download.
+name: App
 
 on:
   push:
+    branches: ["**"]
     tags: ["v*"]
 
 permissions:
@@ -18,27 +19,22 @@ jobs:
         with:
           python-version: "3.15"
       - name: The tag and the version of the app are the same
+        if: github.ref_type == 'tag'
         shell: bash
         run: test "v$(python -c 'from twolane import VERSION; print(VERSION)')" = "$GITHUB_REF_NAME"
       - name: Build
         run: |
           pip install pyinstaller==6.22.3
           python build.py
-      - name: It opens
+      - name: Install, open, update and uninstall it
         shell: pwsh
-        run: |
-          $app = Start-Process dist\TwoLane\TwoLane.exe -PassThru
-          foreach ($i in 1..30) { Start-Sleep 1; $app.Refresh(); if ($app.HasExited -or $app.MainWindowTitle) { break } }
-          "Title: $($app.MainWindowTitle)"
-          if ($app.HasExited -or $app.MainWindowTitle -notlike 'TwoLane*') { exit 1 }
-          Start-Sleep 3; $app.Refresh(); if ($app.HasExited) { exit 1 }
-          $app.CloseMainWindow() | Out-Null
-          if (-not $app.WaitForExit(15000)) { $app.Kill(); exit 1 }
+        run: tests\try_installer.ps1
       - name: Offer it for download
+        if: github.ref_type == 'tag'
         shell: bash
         env:
           GH_TOKEN: ${{ github.token }}
         run: |
-          sum=$(sha256sum dist/TwoLane.zip | cut -d ' ' -f 1)
-          { cat docs/release-notes.md; printf '\nSHA-256 of TwoLane.zip: `%s`\n' "$sum"; } > notes.md
-          gh release create "$GITHUB_REF_NAME" dist/TwoLane.zip --title "TwoLane ${GITHUB_REF_NAME#v}" --notes-file notes.md
+          cd dist
+          { cat ../docs/release-notes.md; printf '\nSHA-256:\n```\n'; sha256sum --text TwoLane-Setup.exe TwoLane.zip; printf '```\n'; } > notes.md
+          gh release create "$GITHUB_REF_NAME" TwoLane-Setup.exe TwoLane.zip --title "TwoLane ${GITHUB_REF_NAME#v}" --notes-file notes.md

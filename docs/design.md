@@ -1,6 +1,6 @@
 # TwoLane: design
 
-How TwoLane works, why it works that way, and what is known about its limits. As of version 1.0.0, December 2026.
+How TwoLane works, why it works that way, and what is known about its limits. As of version 1.1.0, December 2026.
 
 ## Why
 In a hostel room, WiFi gives about 15 Mbps and a 5G phone over USB gives about 15 Mbps. Windows uses
