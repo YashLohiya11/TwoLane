@@ -33,8 +33,14 @@ SolidCompression=yes
 OutputDir=dist
 OutputBaseFilename={#Name}-Setup
 
+[Messages]
+; There is only one page before it starts, so it says what it is for
+WizardSelectTasks=Install {#Name}
+SelectTasksDesc=Download over your WiFi and your phone at the same time.
+SelectTasksLabel2=Press Install. After that, {#Name} is in your Start menu.
+
 [Tasks]
-Name: desktop; Description: "Put {#Name} on the desktop"
+Name: desktop; Description: "Also put it on the desktop"
 
 [InstallDelete]
 ; What an older version had and this one doesn't
@@ -65,6 +71,12 @@ begin
     Result := SuppressibleMsgBox('{#Name} is still open. Please close it, then choose Retry.' + #13#10#13#10 +
       'If you can''t see it, Steam or Epic Games still needs it to go online. Close those first: ' +
       'right-click their icon next to the clock and choose Exit.', mbError, MB_RETRYCANCEL, IDCANCEL) = IDRETRY;
+end;
+
+procedure CurPageChanged(Page: Integer);
+begin
+  if Page = wpSelectTasks then
+    WizardForm.NextButton.Caption := SetupMessage(msgButtonInstall);
 end;
 
 function InitializeSetup(): Boolean;
