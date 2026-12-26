@@ -88,14 +88,15 @@ def _is_ours(proxy):
 
 def remind(on):
     """Has Windows put the setting back at its next start, in case the power goes out before we can."""
-    with winreg.OpenKey(winreg.HKEY_CURRENT_USER, _AT_NEXT_START, 0, winreg.KEY_SET_VALUE) as key:
-        if on:
+    if on:
+        with winreg.CreateKeyEx(winreg.HKEY_CURRENT_USER, _AT_NEXT_START, 0, winreg.KEY_SET_VALUE) as key:
             winreg.SetValueEx(key, NAME, 0, winreg.REG_SZ, " ".join(f'"{part}"' for part in us()) + " --tidy-up")
-        else:
-            try:
-                winreg.DeleteValue(key, NAME)
-            except FileNotFoundError:
-                pass
+        return
+    try:
+        with winreg.OpenKey(winreg.HKEY_CURRENT_USER, _AT_NEXT_START, 0, winreg.KEY_SET_VALUE) as key:
+            winreg.DeleteValue(key, NAME)
+    except FileNotFoundError:
+        pass
 
 
 def us():

@@ -179,6 +179,13 @@ class ReminderTest(unittest.TestCase):
         self.assertEqual(self.notes(), [])
         windows.remind(False)
 
+    def test_windows_has_no_list_yet(self):
+        """A new account may not have the key for such notes."""
+        winreg.DeleteKey(winreg.HKEY_CURRENT_USER, self.path)
+        windows.remind(False)
+        windows.remind(True)
+        self.assertEqual(len(self.notes()), 1)
+
 
 if __name__ == "__main__":
     unittest.main()

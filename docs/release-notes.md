@@ -2,6 +2,8 @@
 
 If you would rather not install anything, get `TwoLane.zip`, right-click it, choose "Extract All", and open `TwoLane.exe`.
 
+**Fixed:** on some computers, "Turn on" for games and apps didn't work.
+
 TwoLane downloads over your WiFi and your USB-tethered phone at the same time, so both speeds add up.
 
 - **One file:** paste a download link.
