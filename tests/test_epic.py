@@ -430,6 +430,11 @@ class HelpCase(EpicCase):
             self.assertLess(time.monotonic(), end, f"gave up waiting for {what}")
             time.sleep(0.02)
 
+    def until_it_rests(self):
+        """Waits until all helpers have finished their pieces and left. After that, nothing may come in."""
+        self.until(lambda: not self.workers(), what="the helpers to leave")
+        return self.site.sent[WIFI_IP]
+
     def install(self, help_it=True, **options):
         """Starts an installation, and helps with it."""
         made_up = {name: options.pop(name) for name in ("kind", "tags") if name in options}
@@ -572,13 +577,18 @@ class WhenNotToHelpCase(HelpCase):
     def helps(self):
         return self.site.sent[WIFI_IP] > 0
 
+    def only_when_it_grows(self):
+        """TwoLane has more reasons to stop during a break. Without those, this shows whether it notices that a game stands still."""
+        for patch in (mock.patch.object(Helper, "_seems_wrong", return_value=False), mock.patch.object(relay, "BUSY", 60)):
+            patch.start()
+            self.addCleanup(patch.stop)
+
     def test_the_download_is_paused(self):
         self.install()
         self.until(self.helps, what="help")
         self.epic.paused.set()
         self.game.say("Paused")
-        time.sleep(0.6)
-        before = self.site.sent[WIFI_IP]
+        before = self.until_it_rests()
         time.sleep(0.6)
         self.assertEqual(self.site.sent[WIFI_IP], before)
         self.epic.paused.clear()
@@ -603,12 +613,12 @@ class WhenNotToHelpCase(HelpCase):
 
     def test_epic_stands_still(self):
         """Whatever the reason is, for example a full disk."""
+        self.only_when_it_grows()
         self.install()
         self.until(self.helps, what="help")
         self.epic.paused.set()
-        time.sleep(2.6)
-        before = self.site.sent[WIFI_IP]
-        time.sleep(0.5)
+        before = self.until_it_rests()
+        time.sleep(1)
         self.assertEqual(self.site.sent[WIFI_IP], before)
         self.epic.paused.clear()
         self.finish()
@@ -629,13 +639,13 @@ class WhenNotToHelpCase(HelpCase):
                 finally:
                     shop.close()
 
+        self.only_when_it_grows()
         self.install()
         self.site.files["/picture"] = bytes(300_000)
         self.until(self.helps, what="help")
         self.epic.paused.set()
         threading.Thread(target=pictures, daemon=True).start()
-        time.sleep(1.5)
-        before = self.site.sent[WIFI_IP]
+        before = self.until_it_rests()
         time.sleep(1)
         self.assertEqual(self.site.sent[WIFI_IP], before)
         self.epic.paused.clear()
