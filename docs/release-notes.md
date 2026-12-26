@@ -9,4 +9,4 @@ TwoLane downloads over your WiFi and your USB-tethered phone at the same time, s
 - **One file:** paste a download link.
 - **Games and apps:** Steam and Epic, without a link. With Epic, tick "Use both connections for Epic games too".
 
-It needs Windows 10 or 11 (64-bit). The phone's share uses your mobile data, and you can set a limit. Epic has been tried with one real game so far, Steam only with a pretend store.
+It needs Windows 10 or 11 (64-bit). The phone's share uses your mobile data, and you can set a limit. Epic and Steam have been tried with one real game each so far.

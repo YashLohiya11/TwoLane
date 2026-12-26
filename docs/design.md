@@ -105,7 +105,13 @@ several files at once by link.
   ended up on WiFi, because the launcher opens about a dozen short ones first and 0.3.0 spread them. 1.0.0 keeps them all
   on the way that Windows prefers. That has only been tested with a made-up launcher so far.
 
-Not tried yet: a whole game with Epic from the start, the real Steam, and a real hostel room.
+- The real Steam with 0.3.0 and a large game, for about three minutes: Steam reported 317, 300 and 269 Mbps. The phone
+  brought almost all of it, because the WiFi signal was weak (about 20 Mbps).
+- Very different speeds: a phone that did 360 Mbps alone did 330 next to a 30 Mbps WiFi, so nothing was gained. Steam
+  keeps about 11 connections open for the whole game, and the relay gives each side half of them. With 20 + 320 Mbps and
+  made-up servers that allow 40 Mbps per connection, that made 210. With 15 + 15 and 50 + 100 nothing is lost.
+
+Not tried yet: a whole game with Epic from the start, and a real hostel room.
 
 ## Known gaps
 - WiFi that comes from a phone's hotspot costs mobile data too, but TwoLane counts it as free WiFi. Windows doesn't mark

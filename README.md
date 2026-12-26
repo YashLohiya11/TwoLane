@@ -1,13 +1,20 @@
 # TwoLane
 
-Downloads over your WiFi and your phone at the same time, so the two speeds add up. It works for any file with a
-download link, and for games on Steam and Epic.
+[![Newest version](https://img.shields.io/github/v/release/YashLohiya11/TwoLane?label=version)](https://github.com/YashLohiya11/TwoLane/releases/latest)
+[![Tests](https://github.com/YashLohiya11/TwoLane/actions/workflows/tests.yml/badge.svg)](https://github.com/YashLohiya11/TwoLane/actions/workflows/tests.yml)
+[![License: MIT](https://img.shields.io/badge/license-MIT-blue)](LICENSE)
+
+**Combine WiFi and USB tethering on Windows for faster downloads.** Windows normally uses one connection at a time.
+TwoLane downloads over your WiFi and your phone together, so the two speeds add up. It works for any file with a download
+link, and for games on Steam and Epic.
 
 ![TwoLane while Epic downloads a game: 151 Mbps over WiFi plus 199 Mbps over the phone make 350 Mbps](docs/screenshot.png)
 
-With both connections held at 15 Mbps, a 35 MB file took 10 seconds. Over one of them it took 19.
+With both connections held at 15 Mbps, a 35 MB file took 10 seconds. Over one of them it took 19. It helps most when both
+are about equally fast, like slow hostel WiFi and a phone with a weak signal.
 
-It is free and runs on Windows 10 and 11 (64-bit). It needs no account and no admin rights, and collects nothing.
+It is free and runs on Windows 10 and 11 (64-bit). It needs no account and no admin rights, and
+[collects nothing](#is-it-safe).
 
 ## Download
 
@@ -23,6 +30,36 @@ from this page, choose "More info", then "Run anyway". You can also [run it from
 - **Without installing:** get
   [TwoLane.zip](https://github.com/YashLohiya11/TwoLane/releases/latest/download/TwoLane.zip), right-click it, choose
   "Extract All", and open TwoLane.exe in the new folder. It keeps its settings in `%APPDATA%\TwoLane`.
+
+## Is it safe?
+
+You are about to run a program from someone you don't know, so here is what it does and how to check that.
+
+**Your data stays with you.** TwoLane has no ads and no tracking, and I have no server that it could send anything to.
+
+- It connects to the websites you download from. Games and apps also asks a test page of Microsoft and one of Google
+  whether each connection works. Those two are the only websites written into the code.
+- When Steam, Epic or another program downloads through it, encrypted traffic (https) stays encrypted. TwoLane sees the
+  name of the website, but no passwords and nothing else inside. It doesn't install a certificate. Traffic without
+  encryption (http) is passed on without being saved.
+- It saves its settings and a [list for troubleshooting](#good-to-know) on your computer, in `%APPDATA%\TwoLane`.
+- For Epic, it reads the launcher's download list and log files on your computer, to see which parts of a game come next.
+- It changes [one Windows setting](#good-to-know), only while Games and apps is on, and puts it back afterwards.
+- Other computers can't connect to it, and it doesn't start with Windows.
+
+**You can check all of this.**
+
+- All the code is on this page, and it uses nothing but Python itself. The connections are made in
+  [relay.py](twolane/relay.py) and [web.py](twolane/web.py).
+- I don't upload the installer from my own computer. GitHub builds it from this code, and
+  [everyone can see how that went](https://github.com/YashLohiya11/TwoLane/actions/workflows/release.yml).
+- Each [release](https://github.com/YashLohiya11/TwoLane/releases/latest) lists the SHA-256 of its files. To compare, run
+  `Get-FileHash TwoLane-Setup.exe` in PowerShell, in the folder you downloaded it to.
+- Windows Defender found nothing in version 1.1.1. For more opinions, upload the installer to
+  [VirusTotal](https://www.virustotal.com/).
+- If you would rather not run an .exe, [run it from the code](#running-it-from-the-code).
+
+Found a problem, or something that looks wrong? [Tell me](https://github.com/YashLohiya11/TwoLane/issues).
 
 ## How to use it
 
@@ -48,9 +85,8 @@ Some websites only make the real link once the download starts:
 
 ### Games and apps: for Steam and Epic
 
-This part is new. With Epic it has fetched the last 3.2 GB of one real game over both connections, at up to 350 Mbps.
-Steam has only been tested with a pretend store so far. If something goes wrong,
-[tell me](https://github.com/YashLohiya11/TwoLane/issues).
+This part is new, and has been tried with one real game each: up to 350 Mbps over both connections with Epic, and up to
+317 Mbps with Steam. If something goes wrong, [tell me](https://github.com/YashLohiya11/TwoLane/issues).
 
 1. **Press Turn on.**
 2. **For Epic, tick "Use both connections for Epic games too".** Steam doesn't need this.
@@ -84,7 +120,8 @@ checks them again.
   half: 25 GB of a 50 GB game. Each page has a box to set a limit. After that, WiFi carries on alone.
 - **Windows itself may prefer the phone.** While it is plugged in, your browser and everything else may use mobile data
   too. TwoLane's limits don't count that.
-- **If one connection is much faster, there is little to gain.** The speeds add up, so 300 and 30 Mbps make 330.
+- **If one connection is much faster, there is little or nothing to gain.** Steam's connections are shared out evenly, so
+  the slow side gets too many of them. A phone that did 360 Mbps alone still made 360 together with a 30 Mbps WiFi.
 - **WiFi from a phone's hotspot uses mobile data too.** TwoLane can't tell, so the limit doesn't count it.
 - **A slow phone rests.** If the phone adds less than a tenth to the speed of a file, TwoLane stops using it to save
   your data, and tries again now and then. It doesn't do that for games and apps.
@@ -107,6 +144,9 @@ checks them again.
 One connection can't be split. So only downloads that use several get faster, and new games from Epic. That leaves out
 YouTube and other streaming, playing online, video calls, and what your browser downloads by itself. Torrents and files
 you have to be logged in for don't work either.
+
+Bonding services like Speedify can combine connections for those too, because everything goes through their servers.
+TwoLane has no servers in between. So it has no data limit of its own and no account, but it only helps with downloads.
 
 ## Running it from the code
 
